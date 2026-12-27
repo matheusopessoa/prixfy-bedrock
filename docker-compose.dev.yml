@@ -24,9 +24,19 @@ services:
       DATABASE_URL: "${DATABASE_URL}"
       EMAIL_BINDEX_SECRET: "${EMAIL_BINDEX_SECRET}"
       JWT_SIGN_SECRET: "${JWT_SIGN_SECRET}"
+      WEB_URL: http://localhost:3000
+      SMTP_URL: smtp://mail:1025
     depends_on:
       db:
         condition: service_healthy
+
+  # Recebe os e-mails da aplicação, sem entregar a ninguém. A caixa de entrada
+  # fica em http://localhost:8025.
+  mail:
+    image: axllent/mailpit:v1.30
+    ports:
+      - "1025:1025"
+      - "8025:8025"
 
 volumes:
   db_data_pg18:

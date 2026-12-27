@@ -12,5 +12,7 @@ services:
     build:
       context: .
       dockerfile: apps/web/Dockerfile
+    environment:
+      API_URL: http://api:3333
     ports:
       - "3000:3000"

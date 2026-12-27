@@ -47,6 +47,11 @@ Peças compartilhadas, sem estado de negócio:
 - [`hash.ts`](../src/utils/hash.ts) — `hash`/`compare` com bcrypt.
 - [`bindex.ts`](../src/utils/bindex.ts) — blind index determinístico (HMAC-SHA256)
   para busca de e-mail. Depende da variável de ambiente `EMAIL_BINDEX_SECRET`.
+- [`token.ts`](../src/utils/token.ts) — geração e hash dos tokens de sessão e de redefinição
+  de senha. O banco só guarda o hash.
+- [`mailer.ts`](../src/utils/mailer.ts) — envio de e-mail por SMTP (`SMTP_URL`).
+- [`authenticate.ts`](../src/utils/authenticate.ts) — hook `onRequest` das rotas que exigem
+  login.
 - [`errors.ts`](../src/utils/errors.ts) — `AppError` (com `statusCode`) e erros de negócio
   como `UserAlreadyExistsError`.
 - [`error-handler.ts`](../src/utils/error-handler.ts) — handler global do Fastify que traduz
