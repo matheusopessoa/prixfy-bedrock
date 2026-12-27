@@ -45,12 +45,26 @@ pnpm dev
 
 ## Produção
 
-`docker-compose.prod.yml` coloca um nginx na porta 80, que envia `/api/` para a API e o resto para o web. O endereço do banco nesse arquivo ainda é um exemplo e precisa ser trocado.
+`docker-compose.prod.yml` usa as imagens publicadas no GHCR e coloca um nginx na porta 80, que envia `/api/` para a API e o resto para o web. No `.env` do servidor, preencha `DATABASE_URL`, `JWT_SIGN_SECRET`, `EMAIL_BINDEX_SECRET`, `CORS_ALLOWED_ORIGINS` e `IMAGE_TAG`.
 
 ```bash
-docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+docker compose -f docker-compose.yml -f docker-compose.prod.yml pull
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
 ```
+
+As migrations rodam quando a API sobe. Para voltar uma versão, repita os comandos com a `IMAGE_TAG` anterior. Isso não desfaz migrations.
 
 ## CI
 
 Todo PR roda build e testes da API, lint e build do web e `pnpm audit`. O Dependabot abre PRs semanais de atualização.
+
+## CD
+
+O workflow [`cd.yml`](.github/workflows/cd.yml) constrói as imagens da API e do web, sobe cada uma e confere se ela responde. Em PR ele para aí. Fora de PR, só publica depois que o CI passa:
+
+| Evento | Tags publicadas |
+|---|---|
+| Push na `main` | `main` e `sha-<commit>` |
+| Tag `v1.2.3` | `1.2.3`, `1.2`, `latest` e `sha-<commit>` |
+
+O deploy em um servidor ainda não é automático.
