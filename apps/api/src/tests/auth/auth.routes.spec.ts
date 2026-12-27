@@ -57,6 +57,18 @@ describe("POST /api/auth/register", () => {
     expect(response.statusCode).toBe(409);
   });
 
+  it("recusa com 409 um dos cadastros simultâneos do mesmo email", async () => {
+    const responses = await Promise.all([register(), register()]);
+
+    expect(responses.map(({ statusCode }) => statusCode).sort()).toEqual([201, 409]);
+  });
+
+  it("recusa senha acima de 72 bytes, que o bcrypt truncaria", async () => {
+    const response = await register({ ...validUser, password: "á".repeat(37) });
+
+    expect(response.statusCode).toBe(400);
+  });
+
   it("recusa senha com menos de 8 caracteres com 400", async () => {
     const response = await register({ ...validUser, password: "curta" });
 
@@ -71,7 +83,7 @@ describe("POST /api/auth/register", () => {
 });
 
 describe("POST /api/auth/login", () => {
-  it("autentica e devolve os dois tokens", async () => {
+  it("autentica e devolve o access token e o usuário", async () => {
     await register();
 
     const response = await login(validUser.email, validUser.password);
@@ -79,8 +91,19 @@ describe("POST /api/auth/login", () => {
     expect(response.statusCode).toBe(200);
     expect(response.json()).toMatchObject({
       accessToken: expect.any(String),
-      refreshToken: expect.any(String),
+      user: { email: validUser.email, name: validUser.name },
     });
+  });
+
+  it("entrega o refresh token só em cookie httpOnly, nunca no corpo", async () => {
+    await register();
+
+    const response = await login(validUser.email, validUser.password);
+    const cookie = response.cookies.find(({ name }) => name === "refresh_token");
+
+    expect(cookie).toMatchObject({ httpOnly: true, sameSite: "Strict", path: "/api/auth" });
+    expect(response.json()).not.toHaveProperty("refreshToken");
+    expect(response.body).not.toContain(cookie?.value);
   });
 
   it("recusa senha errada com 401", async () => {

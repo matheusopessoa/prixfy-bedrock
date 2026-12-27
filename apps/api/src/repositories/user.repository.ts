@@ -1,4 +1,4 @@
-import type { User } from "../generated/prisma/client.js";
+import { Prisma, type User } from "../generated/prisma/client.js";
 import { prisma } from "../utils/prisma.js";
 
 export interface CreateUserData {
@@ -9,18 +9,24 @@ export interface CreateUserData {
   lastPasswords: string[];
 }
 
-interface Password {
-  password: string;
-  passwordHash: string;
-}
-
 export const userRepository = {
+  findById(id: string): Promise<User | null> {
+    return prisma.user.findUnique({ where: { id } });
+  },
+
   findByEmailBindex(emailBindex: string): Promise<User | null> {
     return prisma.user.findUnique({ where: { emailBindex } });
   },
 
-  create(data: CreateUserData): Promise<User> {
-    return prisma.user.create({ data });
+  /** Devolve `null` se o e-mail já existe, inclusive em cadastros simultâneos. */
+  async create(data: CreateUserData): Promise<User | null> {
+    try {
+      return await prisma.user.create({ data });
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+        return null;
+      }
+      throw error;
+    }
   },
-
 };
