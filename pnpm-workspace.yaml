@@ -4,6 +4,8 @@ packages:
 # Dependências autorizadas a rodar script de instalação. O pnpm bloqueia as que
 # não estiverem listadas aqui.
 allowBuilds:
+  # O pacote já traz os binários prontos; o script só serviria para compilar.
+  bcrypt: false
   '@prisma/engines': true
   esbuild: true
   prisma: true
