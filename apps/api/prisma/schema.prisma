@@ -8,21 +8,40 @@ datasource db {
 }
 
 model User {
-  id            String    @id @default(uuid(7))
-  email         String    @unique
-  emailBindex   String    @unique
-  password      String
-  lastPasswords Json
-  name          String
-  createdAt     DateTime  @default(now())
-  sessions      Session[]
+  id                  String               @id @default(uuid(7))
+  email               String               @unique
+  emailBindex         String               @unique
+  password            String
+  lastPasswords       Json
+  name                String
+  createdAt           DateTime             @default(now())
+  sessions            Session[]
+  passwordResetTokens PasswordResetToken[]
 }
 
+/// Um login em um dispositivo. O refresh token muda a cada uso, a linha não.
 model Session {
-  id           String   @id @default(uuid(7))
-  userId       String
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  refreshToken String   @unique
-  expiresAt    DateTime
-  createdAt    DateTime @default(now())
+  id                String    @id @default(uuid(7))
+  userId            String
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// SHA-256: um vazamento do banco não entrega tokens utilizáveis.
+  refreshTokenHash  String
+  /// Token trocado por último, aceito por alguns segundos (abas simultâneas).
+  previousTokenHash String?
+  rotatedAt         DateTime?
+  expiresAt         DateTime
+  createdAt         DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model PasswordResetToken {
+  id        String   @id @default(uuid(7))
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
 }

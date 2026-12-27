@@ -20,6 +20,24 @@ export class UnauthorizedError extends AppError {
   }
 }
 
+export class InvalidResetTokenError extends AppError {
+  constructor() {
+    super("Invalid or expired password reset token", 400);
+  }
+}
+
+export class PasswordRecentlyUsedError extends AppError {
+  constructor() {
+    super("Password was used recently", 422);
+  }
+}
+
+export class TooManyRequestsError extends AppError {
+  constructor() {
+    super("Too many requests", 429);
+  }
+}
+
 export class InvalidEnvironmentError extends AppError {
   constructor(issues: Record<string, string[] | undefined>) {
     const details = Object.entries(issues)
@@ -29,4 +47,3 @@ export class InvalidEnvironmentError extends AppError {
     super(`Invalid environment variables: ${details}`, 500);
   }
 }
-
