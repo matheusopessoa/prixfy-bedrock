@@ -1,0 +1,36 @@
+name: Testes de carga
+
+on:
+  # Em PR roda só a fumaça, que não mede tempo: a CPU dos runners compartilhados
+  # varia demais para reprovar um PR por latência.
+  pull_request:
+    paths:
+      - apps/api/**
+      - load-tests/**
+      - docker-compose.load.yml
+      - pnpm-lock.yaml
+      - .github/workflows/load-tests.yml
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: Perfil a rodar
+        type: choice
+        options: [smoke, load, stress, limit]
+        default: load
+
+permissions:
+  contents: read
+
+concurrency:
+  group: load-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  k6:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: load-tests/run.sh "$PROFILE"
+        env:
+          PROFILE: ${{ inputs.profile || 'smoke' }}
