@@ -1,9 +1,10 @@
 # ==========================================
 # ESTÁGIO 1: Builder
 # ==========================================
-FROM node:20-alpine AS builder
+FROM node:26-alpine AS builder
 
-RUN corepack enable && corepack prepare pnpm@10.24.0 --activate
+# As imagens do Node não trazem mais o corepack desde a versão 25.
+RUN npm install -g pnpm@12.31.0
 
 WORKDIR /repo
 
@@ -23,7 +24,7 @@ RUN pnpm build
 # ==========================================
 # ESTÁGIO 2: Runner
 # ==========================================
-FROM node:20-alpine AS runner
+FROM node:26-alpine AS runner
 
 WORKDIR /repo/apps/api
 

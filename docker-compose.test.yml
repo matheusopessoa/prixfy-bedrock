@@ -2,7 +2,7 @@
 #   docker compose -f docker-compose.test.yml up -d
 services:
   db-test:
-    image: postgres:15-alpine
+    image: postgres:18-alpine
     environment:
       POSTGRES_USER: test
       POSTGRES_PASSWORD: test
@@ -14,7 +14,7 @@ services:
       - "5433:5432"
     # Dados só em memória: a suíte fica mais rápida e não sobra volume sujo.
     tmpfs:
-      - /var/lib/postgresql/data
+      - /var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U test -d feedback_test"]
       interval: 2s

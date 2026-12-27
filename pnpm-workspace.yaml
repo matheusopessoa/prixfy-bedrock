@@ -1,2 +1,22 @@
 packages:
   - 'apps/*'
+
+# Dependências autorizadas a rodar script de instalação. O pnpm bloqueia as que
+# não estiverem listadas aqui.
+allowBuilds:
+  '@prisma/engines': true
+  esbuild: true
+  prisma: true
+  sharp: false
+  unrs-resolver: false
+
+overrides:
+  # Os plugins que o eslint-config-next traz ainda declaram suporte só até o
+  # ESLint 9, que chegou ao fim de vida. Remover quando atualizarem o peer.
+  'eslint-plugin-import>eslint:peer': '^9 || ^10'
+  'eslint-plugin-jsx-a11y>eslint:peer': '^9 || ^10'
+  'eslint-plugin-react>eslint:peer': '^9 || ^10'
+  # O CLI do Prisma 7 fixa versões com vulnerabilidades conhecidas destas duas.
+  # Remover quando o Prisma 7 publicar com as versões corrigidas.
+  '@prisma/config>effect': '^3.22.6'
+  'prisma>mysql2': '^3.27.0'

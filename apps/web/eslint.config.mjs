@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Protótipo exportado, com código gerado: não faz parte da aplicação.
+    "DESIGN_SYSTEM/**",
   ]),
 ]);
 

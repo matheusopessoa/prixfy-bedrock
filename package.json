@@ -9,5 +9,9 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "packageManager": "pnpm@10.24.0"
+  "packageManager": "pnpm@12.31.0",
+  "private": true,
+  "engines": {
+    "node": ">=26"
+  }
 }
