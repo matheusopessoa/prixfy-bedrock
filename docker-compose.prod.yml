@@ -2,16 +2,43 @@
 # IMAGE_TAG escolhe a versão: sha-<commit> para fixar um commit, ou uma tag de
 # release como 1.2.3. Voltar uma versão é subir de novo com a tag anterior.
 # Só o nginx publica porta: api e web ficam acessíveis apenas por ele.
+# Fixo, para os volumes serem os mesmos seja qual for a pasta da release.
+name: prixfy-bedrock
+
 services:
   nginx:
     image: nginx:alpine
     ports:
       - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: "${DOMAIN:?defina DOMAIN}"
+      ACME_EMAIL: "${ACME_EMAIL:?defina ACME_EMAIL}"
+      ACME_DIRECTORY: "${ACME_DIRECTORY:-https://acme-v02.api.letsencrypt.org/directory}"
     volumes:
-      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/templates:/etc/nginx/templates:ro
+      - nginx_acme:/var/cache/nginx/acme
     depends_on:
       - api
       - web
+    restart: always
+
+  # Só sobe com COMPOSE_PROFILES=db no .env. Sem isso, use um banco externo.
+  db:
+    image: postgres:18-alpine
+    profiles: [db]
+    environment:
+      POSTGRES_USER: "${POSTGRES_USER:-}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-}"
+      POSTGRES_DB: "${POSTGRES_DB:-}"
+    volumes:
+      - db_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
     restart: always
 
   api:
@@ -34,6 +61,17 @@ services:
       TRUST_PROXY: uniquelocal
       AUTH_RATE_LIMIT_MAX: "${AUTH_RATE_LIMIT_MAX:-10}"
       AUTH_RATE_LIMIT_WINDOW_MS: "${AUTH_RATE_LIMIT_WINDOW_MS:-60000}"
+    depends_on:
+      db:
+        condition: service_healthy
+        required: false
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:3333/api/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      # Cobre as migrations, que rodam antes de a API abrir a porta.
+      start_period: 60s
     restart: always
 
   web:
@@ -41,4 +79,14 @@ services:
     ports: !reset []
     image: ghcr.io/matheusopessoa/prixfy-bedrock-web:${IMAGE_TAG:-main}
     init: true
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:3000/"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
     restart: always
+
+volumes:
+  nginx_acme:
+  db_data:
