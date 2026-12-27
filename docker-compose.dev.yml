@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgres:15-alpine
+    image: postgres:18-alpine
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -8,7 +8,10 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - db_data:/var/lib/postgresql/data
+      # Do Postgres 18 em diante a imagem guarda os dados em um subdiretório por
+      # versão, então o volume é montado um nível acima. O nome é novo de
+      # propósito: o volume antigo (db_data) é do Postgres 15, que o 18 não abre.
+      - db_data_pg18:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 5s
@@ -26,4 +29,4 @@ services:
         condition: service_healthy
 
 volumes:
-  db_data:
+  db_data_pg18:

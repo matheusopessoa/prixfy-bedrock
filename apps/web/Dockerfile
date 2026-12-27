@@ -3,10 +3,9 @@
 # ==========================================
 # O contexto de build é a RAIZ do monorepo: o lockfile e o pnpm-workspace.yaml
 # vivem lá, e o pnpm precisa dos dois para resolver o workspace.
-FROM node:20-alpine AS base
-RUN corepack enable && corepack prepare pnpm@10.24.0 --activate
-# libc6-compat é necessário para algumas dependências nativas do Next.js
-RUN apk add --no-cache libc6-compat
+FROM node:26-alpine AS base
+# As imagens do Node não trazem mais o corepack desde a versão 25.
+RUN npm install -g pnpm@12.31.0
 
 # ==========================================
 # ESTÁGIO 1: Dependências (deps)
