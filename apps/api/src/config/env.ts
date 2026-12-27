@@ -11,7 +11,11 @@ config({
 const envSchema = z.object({
   NODE_ENV: z.enum(["dev", "test", "prod"]).default("dev"),
 
+  DATABASE_URL: z.string().min(1),
+
   JWT_SIGN_SECRET: z.string().min(1),
+
+  EMAIL_BINDEX_SECRET: z.string().min(1),
 
   CORS_ALLOWED_ORIGINS: z
     .string()

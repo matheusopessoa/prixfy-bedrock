@@ -1,0 +1,63 @@
+name: CI
+
+# Na main quem chama este workflow é o de deploy, por isso não há gatilho de push.
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+# O prefixo "ci-" evita dividir o grupo com o workflow que chama este: quando ele
+# é reutilizado, github.workflow é o nome de quem chamou.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  api:
+    name: API
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      # A versão do pnpm vem do campo packageManager do package.json.
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter api...
+      - run: pnpm --filter api db:generate
+      - run: pnpm --filter api build
+      # Sobe o Postgres de teste pelo docker-compose.test.yml, como na máquina local.
+      - run: pnpm --filter api test
+
+  web:
+    name: Web
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter web...
+      - run: pnpm --filter web lint
+      - run: pnpm --filter web build
+
+  audit:
+    name: Audit
+    # Só em PR: um alerta publicado hoje não deve impedir o deploy de um código
+    # que já passou pela revisão.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - run: pnpm audit --audit-level high
