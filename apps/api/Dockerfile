@@ -35,6 +35,11 @@ COPY --from=builder /repo/apps/api/dist ./dist
 COPY --from=builder /repo/apps/api/prisma ./prisma
 COPY --from=builder /repo/apps/api/prisma.config.ts ./
 
+# Usuário sem privilégios que já vem na imagem do Node.
+USER node
+
 EXPOSE 3333
 
-CMD ["npm", "run", "start"]
+# Mesmo comando do script "start", com exec: o Node recebe o sinal de parada
+# direto, em vez de esperar o Docker matar o container a cada deploy.
+CMD ["sh", "-c", "node_modules/.bin/prisma migrate deploy && exec node dist/server.js"]
