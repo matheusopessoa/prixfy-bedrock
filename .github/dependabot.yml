@@ -1,0 +1,45 @@
+version: 2
+
+# Minor e patch chegam agrupados em um PR por semana. Os majors ignorados abaixo
+# exigem migração manual.
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      minor-e-patch:
+        update-types: [minor, patch]
+    ignore:
+      # O Prisma 8 troca schema, migrations e API de consulta.
+      - dependency-name: prisma
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@prisma/*"
+        update-types: ["version-update:semver-major"]
+      # O typescript-eslint usado pelo web ainda não aceita o TypeScript 7.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: docker
+    directories:
+      - /apps/api
+      - /apps/web
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly
+    ignore:
+      # Trocar o major do Postgres exige migrar os dados do volume.
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]
