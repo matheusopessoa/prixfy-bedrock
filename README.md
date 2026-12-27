@@ -59,14 +59,9 @@ Para proteger uma rota da API, use `{ onRequest: authenticate }`. No web, `useAu
 
 O site precisa de HTTPS: em produção o cookie do refresh token é `Secure`, e sem HTTPS o navegador o descarta e a sessão se perde ao recarregar a página.
 
-`docker-compose.prod.yml` usa as imagens publicadas no GHCR e coloca um nginx na porta 80, que envia `/api/` para a API e o resto para o web. No `.env` do servidor, preencha `DATABASE_URL`, `JWT_SIGN_SECRET`, `EMAIL_BINDEX_SECRET`, `CORS_ALLOWED_ORIGINS`, `WEB_URL`, `SMTP_URL`, `MAIL_FROM` e `IMAGE_TAG`. Sem elas o compose não sobe; só `IMAGE_TAG` tem padrão (`main`).
+`docker-compose.prod.yml` usa as imagens publicadas no GHCR. O nginx emite o certificado HTTPS e envia `/api/` para a API e o resto para o web. As migrations rodam quando a API sobe.
 
-```bash
-docker compose -f docker-compose.yml -f docker-compose.prod.yml pull
-docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
-```
-
-As migrations rodam quando a API sobe. Para voltar uma versão, repita os comandos com a `IMAGE_TAG` anterior. Isso não desfaz migrations.
+O preparo do servidor e as variáveis de ambiente estão em [docs/deploy.md](docs/deploy.md).
 
 ## CI
 
@@ -78,7 +73,7 @@ O workflow [`cd.yml`](.github/workflows/cd.yml) constrói as imagens da API e do
 
 | Evento | Tags publicadas |
 |---|---|
-| Push na `main` | `main` e `sha-<commit>` |
+| Push na `main` | `main` e `sha-<commit>`, seguidas do deploy |
 | Tag `v1.2.3` | `1.2.3`, `1.2`, `latest` e `sha-<commit>` |
 
-O deploy em um servidor ainda não é automático.
+O deploy vai por SSH para um servidor próprio e só roda depois de configurado. Veja [docs/deploy.md](docs/deploy.md).
