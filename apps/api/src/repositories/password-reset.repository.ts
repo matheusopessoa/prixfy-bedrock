@@ -25,6 +25,13 @@ export const passwordResetRepository = {
     ]);
   },
 
+  async existsSince(userId: string, since: Date): Promise<boolean> {
+    const count = await prisma.passwordResetToken.count({
+      where: { userId, createdAt: { gt: since } },
+    });
+    return count > 0;
+  },
+
   findValid(tokenHash: string): Promise<ResetTokenWithUser | null> {
     return prisma.passwordResetToken.findUnique({
       where: { tokenHash, expiresAt: { gt: new Date() } },

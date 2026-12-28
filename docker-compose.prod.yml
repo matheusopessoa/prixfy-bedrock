@@ -5,9 +5,21 @@
 # Fixo, para os volumes serem os mesmos seja qual for a pasta da release.
 name: prixfy-bedrock
 
+# Sem limite, os logs crescem até encher o disco e derrubar o site.
+x-defaults: &defaults
+  restart: always
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "5"
+
 services:
   nginx:
+    <<: *defaults
     image: nginx:alpine
+    networks: [edge]
     ports:
       - "80:80"
       - "443:443"
@@ -22,11 +34,12 @@ services:
     depends_on:
       - api
       - web
-    restart: always
 
   # Só sobe com COMPOSE_PROFILES=db no .env. Sem isso, use um banco externo.
   db:
+    <<: *defaults
     image: postgres:18-alpine
+    networks: [data]
     profiles: [db]
     environment:
       POSTGRES_USER: "${POSTGRES_USER:-}"
@@ -39,11 +52,13 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
-    restart: always
 
   api:
+    <<: *defaults
     build: !reset null
     ports: !reset []
+    cap_drop: [ALL]
+    networks: [edge, data]
     image: ghcr.io/matheusopessoa/prixfy-bedrock-api:${IMAGE_TAG:-main}
     # O Node como PID 1 ignora o SIGTERM; o init repassa o sinal para ele.
     init: true
@@ -61,6 +76,8 @@ services:
       TRUST_PROXY: uniquelocal
       AUTH_RATE_LIMIT_MAX: "${AUTH_RATE_LIMIT_MAX:-10}"
       AUTH_RATE_LIMIT_WINDOW_MS: "${AUTH_RATE_LIMIT_WINDOW_MS:-60000}"
+      API_RATE_LIMIT_MAX: "${API_RATE_LIMIT_MAX:-300}"
+      API_RATE_LIMIT_WINDOW_MS: "${API_RATE_LIMIT_WINDOW_MS:-60000}"
     depends_on:
       db:
         condition: service_healthy
@@ -72,11 +89,13 @@ services:
       retries: 5
       # Cobre as migrations, que rodam antes de a API abrir a porta.
       start_period: 60s
-    restart: always
 
   web:
+    <<: *defaults
     build: !reset null
     ports: !reset []
+    cap_drop: [ALL]
+    networks: [edge]
     image: ghcr.io/matheusopessoa/prixfy-bedrock-web:${IMAGE_TAG:-main}
     init: true
     healthcheck:
@@ -85,7 +104,12 @@ services:
       timeout: 5s
       retries: 5
       start_period: 30s
-    restart: always
+
+# O banco só é alcançado pela API, e não tem saída para a internet.
+networks:
+  edge:
+  data:
+    internal: true
 
 volumes:
   nginx_acme:

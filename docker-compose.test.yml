@@ -11,7 +11,7 @@ services:
     # em localhost vence o do Docker. Um TRUNCATE apontado para o banco errado
     # apagaria dados reais.
     ports:
-      - "5433:5432"
+      - "127.0.0.1:5433:5432"
     # Dados só em memória: a suíte fica mais rápida e não sobra volume sujo.
     tmpfs:
       - /var/lib/postgresql
@@ -26,5 +26,5 @@ services:
   mail-test:
     image: axllent/mailpit:v1.30
     ports:
-      - "1026:1025"
-      - "8026:8025"
+      - "127.0.0.1:1026:1025"
+      - "127.0.0.1:8026:8025"

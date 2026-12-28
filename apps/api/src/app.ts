@@ -15,6 +15,11 @@ export const app = fastify({
   trustProxy: env.TRUST_PROXY ?? false,
 });
 
+// Toda resposta é dado de alguém ou muda a cada instante: nada fica em cache.
+app.addHook("onRequest", async (_request, reply) => {
+  reply.headers({ "cache-control": "no-store", "x-content-type-options": "nosniff" });
+});
+
 app.register(cors, corsOptions);
 app.register(cookie);
 app.register(rateLimit, rateLimitOptions);

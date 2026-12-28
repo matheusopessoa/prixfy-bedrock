@@ -8,6 +8,8 @@ config({
   quiet: true,
 });
 
+const MIN_SECRET_LENGTH = 32;
+
 // O compose repassa variáveis não definidas como string vazia.
 const optionalString = z
   .string()
@@ -27,6 +29,10 @@ const envSchema = z
     // Tentativas por IP, em cada rota sensível de autenticação, por janela.
     AUTH_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(10),
     AUTH_RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(60_000),
+
+    // Requisições por IP, por janela, somando as rotas sem limite próprio.
+    API_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(300),
+    API_RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(60_000),
 
     // Endereço público do web, usado nos links dos e-mails.
     WEB_URL: optionalString.pipe(z.url().optional()),
@@ -59,6 +65,19 @@ const envSchema = z
       if (!value[name]) {
         context.addIssue({ code: "custom", path: [name], message: "Required in prod" });
       }
+    }
+
+    // Um segredo curto pode ser descoberto a partir de um único JWT, sem tocar na
+    // API, e permite entrar em qualquer conta.
+    for (const name of ["JWT_SIGN_SECRET", "EMAIL_BINDEX_SECRET"] as const) {
+      if (value[name].length < MIN_SECRET_LENGTH) {
+        const message = `Must have at least ${MIN_SECRET_LENGTH} characters in prod`;
+        context.addIssue({ code: "custom", path: [name], message });
+      }
+    }
+    if (value.JWT_SIGN_SECRET === value.EMAIL_BINDEX_SECRET) {
+      const message = "Must differ from JWT_SIGN_SECRET";
+      context.addIssue({ code: "custom", path: ["EMAIL_BINDEX_SECRET"], message });
     }
   })
   .transform((value) => ({

@@ -28,6 +28,9 @@ FROM node:26-alpine AS runner
 
 WORKDIR /repo/apps/api
 
+# Sem isto, esquecer a variável subiria a API em modo dev, com CORS aberto.
+ENV NODE_ENV=prod
+
 COPY --from=builder /repo/node_modules /repo/node_modules
 COPY --from=builder /repo/apps/api/node_modules ./node_modules
 COPY --from=builder /repo/apps/api/package.json ./

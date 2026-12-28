@@ -8,6 +8,8 @@ import { mailer } from "../utils/mailer.js";
 import { generateToken, hashToken } from "../utils/token.js";
 
 const RESET_TOKEN_TTL_MINUTES = 30;
+// Impede encher a caixa de alguém e invalidar sem parar o link que a pessoa pediu.
+const RESEND_COOLDOWN_MINUTES = 2;
 const PASSWORD_HISTORY_SIZE = 5;
 
 interface ResetPasswordInput {
@@ -19,6 +21,10 @@ export const passwordResetService = {
   async request(email: string): Promise<void> {
     const user = await userRepository.findByEmailBindex(emailBindex(email));
     if (!user) return;
+
+    // Vale por conta, não por IP. O link anterior continua funcionando.
+    const cooldownStart = new Date(Date.now() - RESEND_COOLDOWN_MINUTES * 60_000);
+    if (await passwordResetRepository.existsSince(user.id, cooldownStart)) return;
 
     const token = generateToken();
     await passwordResetRepository.replace({
@@ -34,7 +40,9 @@ export const passwordResetService = {
       to: user.email,
       subject: "Redefinição de senha",
       text: [
-        `Olá, ${user.name}.`,
+        // Sem o nome: o cadastro não confirma o e-mail, então quem recebe pode não ser
+        // quem o escolheu.
+        "Olá.",
         `Para criar uma nova senha, acesse o link abaixo em até ${RESET_TOKEN_TTL_MINUTES} minutos:`,
         link.href,
         "Se você não pediu a redefinição, ignore este e-mail. Sua senha continua a mesma.",

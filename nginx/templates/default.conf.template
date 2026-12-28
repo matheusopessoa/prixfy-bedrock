@@ -28,6 +28,9 @@ server {
   ssl_certificate_key   $acme_certificate_key;
   ssl_certificate_cache max=2;
 
+  # O navegador só volta a este domínio por HTTPS, mesmo que o link seja http.
+  add_header Strict-Transport-Security "max-age=31536000" always;
+
   # Igual ao limite padrão de corpo do Fastify.
   client_max_body_size 1m;
 
@@ -36,7 +39,9 @@ server {
   proxy_http_version 1.1;
   proxy_set_header Host $host;
   proxy_set_header X-Real-IP $remote_addr;
-  proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+  # Substitui o que o cliente mandou, em vez de acrescentar: o nginx é a porta de
+  # entrada, e um valor forjado burlaria os limites por IP da API.
+  proxy_set_header X-Forwarded-For $remote_addr;
   proxy_set_header X-Forwarded-Proto $scheme;
   proxy_set_header Upgrade $http_upgrade;
   proxy_set_header Connection $connection_upgrade;
