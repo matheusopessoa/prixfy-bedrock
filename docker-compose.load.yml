@@ -32,6 +32,7 @@ services:
       # Toda a carga sai de um único IP. Com o limite de tentativas normal, o
       # teste mediria respostas 429 em vez de login e cadastro.
       AUTH_RATE_LIMIT_MAX: "1000000"
+      API_RATE_LIMIT_MAX: "1000000"
     # Recursos fixos para que duas execuções na mesma máquina sejam comparáveis.
     # As metas em load-tests/lib/config.js foram definidas para 1 CPU.
     cpus: ${LOAD_API_CPUS:-1}

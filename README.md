@@ -53,7 +53,16 @@ Cadastro, login, logout e recuperação de senha, com as telas em `/register`, `
 - **Recuperação de senha**: link de uso único por e-mail, válido por 30 minutos. Trocar a senha encerra todas as sessões. Em desenvolvimento, os e-mails chegam em <http://localhost:8025>.
 - **Limite de tentativas**: 10 por minuto, por IP e por rota (`AUTH_RATE_LIMIT_MAX` e `AUTH_RATE_LIMIT_WINDOW_MS`). A contagem fica na memória de cada instância da API; com mais de uma, configure um Redis em `apps/api/src/config/rate-limit.ts`.
 
+- **Limite geral**: 300 requisições por minuto, por IP, somando as rotas sem limite próprio (`API_RATE_LIMIT_MAX` e `API_RATE_LIMIT_WINDOW_MS`).
+
 Para proteger uma rota da API, use `{ onRequest: authenticate }`. No web, `useAuth()` traz o usuário e o `authFetch`, que renova o token quando precisa.
+
+## Segurança
+
+- **Tokens fora dos logs**: o nginx não registra query string nem Referer. Uma rota nova com segredo no caminho do endereço precisa ser escondida em [`nginx.conf`](nginx/nginx.conf) e no log da API.
+- **E-mails sem texto digitado por usuários**: o cadastro não confirma o e-mail, então a mensagem pode chegar a quem não pediu nada.
+- **Cabeçalhos do web**: a Content-Security-Policy fica em [`next.config.ts`](apps/web/next.config.ts). Script, fonte ou API de outro domínio só funciona depois de liberado lá.
+- **Segredos**: em produção a API não sobe com segredos iguais ou com menos de 32 caracteres.
 
 ## Produção
 

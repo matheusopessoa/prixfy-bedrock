@@ -38,6 +38,7 @@ export default defineConfig({
         SMTP_URL: "smtp://localhost:1026",
         MAIL_FROM: "Bedrock <no-reply@bedrock.test>",
         WEB_URL: webUrl,
+        API_RATE_LIMIT_MAX: "100000",
         AUTH_RATE_LIMIT_MAX: "1000",
       },
     },

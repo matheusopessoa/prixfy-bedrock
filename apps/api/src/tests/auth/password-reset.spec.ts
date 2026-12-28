@@ -91,6 +91,8 @@ describe("POST /api/auth/reset-password", () => {
 
   it("invalida o link anterior quando outro é pedido", async () => {
     const first = await requestToken();
+    // Passa o intervalo mínimo entre dois e-mails.
+    await prisma.passwordResetToken.updateMany({ data: { createdAt: new Date(Date.now() - 5 * 60_000) } });
     const second = await requestToken();
 
     const withFirst = await post("reset-password", { token: first, password: newPassword });

@@ -5,7 +5,7 @@ Depois do preparo abaixo, todo merge na `main` que passa no CI vai para o servid
 ## O que você precisa
 
 - Um servidor Linux x86-64 com Docker e o plugin Compose ([instalação](https://docs.docker.com/engine/install/)), `curl` e `flock`.
-- Um domínio com registro DNS apontando para o IP do servidor.
+- Um domínio com registro DNS do tipo A apontando para o IP do servidor. Só crie um registro AAAA (IPv6) depois de [ligar o IPv6 no Docker](https://docs.docker.com/engine/daemon/ipv6/): sem isso, todos os visitantes por IPv6 chegam com o mesmo IP e dividem os limites de tentativas.
 - As portas 80 e 443 abertas para a internet, e a do SSH acessível para o GitHub Actions.
 
 ## 1. No servidor

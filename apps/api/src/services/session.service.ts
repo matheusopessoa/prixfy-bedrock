@@ -20,11 +20,13 @@ interface RefreshResult {
   refreshToken?: RefreshToken;
 }
 
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+
 // O token leva o id da sessão junto do segredo. Assim qualquer token antigo,
 // e não só o último, é reconhecido como reutilizado.
 function parse(token: string): { id: string; secretHash: string } | null {
   const [id, secret, ...rest] = token.split(".");
-  if (!id || !secret || rest.length > 0) return null;
+  if (!id || !UUID.test(id) || !secret || rest.length > 0) return null;
   return { id, secretHash: hashToken(secret) };
 }
 
