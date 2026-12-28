@@ -24,7 +24,7 @@ services:
   # Recebe os e-mails dos testes e2e, sem entregar a ninguém. A caixa de entrada
   # fica em http://localhost:8026.
   mail-test:
-    image: axllent/mailpit:v1.30
+    image: axllent/mailpit:v1.35
     ports:
       - "127.0.0.1:1026:1025"
       - "127.0.0.1:8026:8025"
